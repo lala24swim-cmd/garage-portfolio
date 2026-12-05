@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Garage Walk-In</title>
+<style>
+:root{--ink:#14110f;--paper:#fbfce1}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0908}
+body{font-family:"Helvetica Neue",Arial,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+#view,#room,#door{position:fixed;inset:0;overflow:hidden}
+.world{position:absolute;left:0;top:0;width:960px;height:600px;transform-origin:0 0}
+.world img{display:block;width:960px;height:600px;-webkit-user-drag:none}
+#gap{position:absolute;left:362px;top:283px;width:218px;height:129px;background:linear-gradient(#0a0706,#040303);opacity:0}
+#room{background:#050403}
+#gl{display:block;width:100%;height:100%}
+#edge{position:fixed;pointer-events:none;box-shadow:inset 0 0 5vw 1.5vw #4a0603;opacity:0}
+#panel-ch{position:fixed;inset:0;z-index:5;overflow:auto;touch-action:pan-y;user-select:text;-webkit-user-select:text;cursor:auto;color:#fff;background:#000;animation:on .3s ease-out}
+#panel-ch[hidden]{display:none}
+@keyframes on{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#panel-ch{animation:none}}
+#ch-bar{position:sticky;top:0;display:flex;gap:24px;justify-content:flex-end;padding:20px clamp(20px,6vw,96px);background:#000}
+#ch-bar button{border:0;border-radius:0;background:none;padding:6px 0;font-weight:400}
+#ch-bar button:hover{text-decoration:underline;text-underline-offset:4px}
+#ch-bar button:focus-visible,.works a:focus-visible{outline:1px solid #fff;outline-offset:4px}
+#ch-body{max-width:960px;margin:0 auto;padding:6vh clamp(20px,6vw,48px) 64px}
+#ch-body h2{margin:0 0 40px;font-size:13px;font-weight:400;letter-spacing:.18em;text-transform:uppercase}
+#ch-body .lead{margin:0 0 40px;max-width:40ch;font-size:clamp(20px,2.4vw,30px);line-height:1.35}
+.works{margin:0;padding:0;list-style:none;border-top:1px solid #fff}
+.works li{border-bottom:1px solid #fff}
+.works .row{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:20px 0;color:#fff;text-decoration:none;font-size:clamp(18px,2.2vw,28px);line-height:1.25}
+.works a.row:hover,.works a.row:focus-visible{background:#fff;color:#000;padding-left:12px;padding-right:12px}
+.works button.row{width:100%;border:0;border-radius:0;background:none;text-align:left;font-family:inherit;font-weight:400;cursor:pointer}
+.works button.row:hover,.works button.row:focus-visible{background:#fff;color:#000;padding-left:12px;padding-right:12px}
+#ch-body .back{border:0;border-radius:0;background:none;padding:0;margin:0 0 24px;font-weight:400}
+.page{position:relative;margin:0 0 16px;background:#fff;filter:grayscale(1)}
+.page img{display:block;width:100%;height:auto}
+.page a{position:absolute}
+.works small{font-size:13px;text-align:right}
+.tvhit{position:fixed;display:none;cursor:pointer;margin:0;padding:0;border:0;border-radius:0;background:none}
+.tvhit:hover,.tvhit:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#hint{position:fixed;left:16px;right:16px;bottom:66px;text-align:center;color:#fff;font-size:13px;text-shadow:0 1px 4px #000;pointer-events:none;opacity:0}
+#door{pointer-events:none}
+#hole{position:absolute;left:362px;top:283px;width:218px;height:127px;overflow:hidden}
+#panel{position:absolute;left:0;top:0;width:218px;height:127px;overflow:hidden;filter:drop-shadow(0 8px 8px #000a)}
+#panel img{position:absolute;left:-362px;top:-283px;max-width:none}
+#panel{clip-path:polygon(0 24%,100% 38%,100% 100%,0 83%)}
+#title{position:fixed;left:0;right:0;top:4vh;text-align:center;color:#fff;text-shadow:0 2px 18px #000c;pointer-events:none}
+h1{margin:0;font-size:clamp(34px,6.4vw,104px);letter-spacing:-.02em;font-weight:900;line-height:1}
+#title p{margin:10px 16px 0;font-size:clamp(13px,1.2vw,18px)}
+button{font-family:inherit;font-weight:600;font-size:13px;line-height:1;border:1px solid #fff6;background:#14110fd9;color:#fff;border-radius:99px;padding:12px 18px;cursor:pointer}
+button:focus-visible{outline:3px solid #f08a6b;outline-offset:2px}
+#bar{position:fixed;left:16px;right:16px;bottom:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#cue{position:fixed;left:16px;right:16px;bottom:66px;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 6px #000;pointer-events:none}
+#meter{position:fixed;left:0;top:0;height:3px;width:100%;background:#f08a6b;transform-origin:0 0}
+</style>
+</head>
+<body>
+<div id="view"><div class="world" id="out"><img src="outside.jpg" alt="A concrete garage entrance opening onto a red-lit graffiti passage"></div></div>
+<div id="room"><canvas id="gl" aria-label="Inside: a tall hall covered in pink graffiti, with a stack of vintage televisions and hanging lamps"></canvas></div>
+<div id="edge"></div>
+<div id="title"><h1>LAUREN SCHWARTZ</h1></div><div id="cue">Scroll, hold the mouse, or hold &uarr; to walk in</div>
+<div id="panel-ch" role="dialog" aria-modal="true" aria-labelledby="ch-h" hidden><div id="ch-bar"><button id="ch-prev">&larr; Channel</button><button id="ch-next">Channel &rarr;</button><button id="ch-close">Back to the room</button></div><div id="ch-body"></div></div>
+<a id="reel" href="https://vimeo.com/1247507490" target="_blank" rel="noopener" aria-label="Watch the sizzle reel on Vimeo (opens in a new tab)"></a>
+<div id="meter"></div>
+<div id="hint"></div>
+<div id="bar"><button id="go">Walk in</button><button id="snd" aria-pressed="false">Footsteps: off</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="mslinks.js"></script>
+<script src="channels.js"></script>
+<script src="room.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)};
+var out=$('out'),room=$('room');
+var target=0,p=0,held=0,side=0,auto=0,mx=.5,my=.5,lx=.5,ly=.5,dist=0,bob=0,step=0,ac=null,sound=false,last=performance.now();
+var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function ease(t){t=clamp(t,0,1);return t*t*(3-2*t)}
+var lastThud=0;
+function thud(){
+  if(!sound||!ac||ac.currentTime-lastThud<.45)return;lastThud=ac.currentTime;
+  var n=ac.sampleRate*.14|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
+  for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4);
+  var s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  s.buffer=b;f.type='lowpass';f.frequency.value=380+Math.random()*160+p*500;g.gain.value=.55;
+  s.connect(f);f.connect(g);g.connect(ac.destination);s.start();
+}
+function frame(now){
+  var dt=Math.min(.05,(now-last)/1000);last=now;
+  if((held||side)&&ROOM.focused())ROOM.blur();
+  if(held)target=clamp(target+held*dt*.2,0,1);
+  if(side&&p>.5)ROOM.strafe(side*dt*3);
+  if(auto){target=clamp(target+auto*dt*.24,0,1);if(target===0||target===1)auto=0}
+  var before=p;p+=(target-p)*Math.min(1,dt*5);if(Math.abs(target-p)<.0005)p=target;
+  var moved=Math.abs(p-before),walking=moved>.0004&&p<.98;
+  dist+=moved;
+  bob+=((walking?1:0)-bob)*Math.min(1,dt*6);
+  var phase=dist*Math.PI*10,s=Math.floor(phase/Math.PI);
+  if(s!==step){step=s;if(walking)thud()}
+  var vw=innerWidth,vh=innerHeight,base=Math.max(vw/960,vh/600);
+  var e=ease(p/.5),fill=Math.max(vw/(193*base),vh/(107*base))*1.15,z=base*Math.pow(fill,e);
+  var sx=vw/2+(417-480)*base,sy=vh/2+(302.5-300)*base;
+  var cx=sx+(vw/2-sx)*e,cy=sy+(vh/2-sy)*e;
+  var amp=calm?0:bob;
+  var bx=Math.cos(phase)*5*amp,by=Math.abs(Math.sin(phase))*-11*amp;
+  var tx=cx-417*z+bx*(e>.001),ty=cy-302.5*z+by*(e>.001);
+  out.style.transform='translate('+tx+'px,'+ty+'px) scale('+z+')';
+  var L=tx+321*z,T=ty+249*z,R=tx+513*z,B=ty+356*z;
+  room.style.clipPath='inset('+Math.max(0,T)+'px '+Math.max(0,vw-R)+'px '+Math.max(0,vh-B)+'px '+Math.max(0,L)+'px)';
+  var soft=Math.min(1,ease((e-.8)/.2));
+  room.style.setProperty('--glow',((1-soft)*(R-L)*.22)+'px');
+  room.style.opacity=ease((p-.1)/.28);
+  $('edge').style.cssText='left:'+L+'px;top:'+T+'px;width:'+(R-L)+'px;height:'+(B-T)+'px;opacity:'+(ease((p-.1)/.28)*(1-soft));
+  lx+=(mx-lx)*Math.min(1,dt*3);ly+=(my-ly)*Math.min(1,dt*3);
+  ROOM.render(now/1000,dt,p,lx,ly,phase,amp);
+  var h=$('hint');h.style.opacity=p>.6?1:0;
+  h.textContent=ROOM.focused()?'Click anywhere or press Esc to step back':'Move the mouse to look \u00b7 hold to walk \u00b7 A/D to sidestep \u00b7 click a channel TV to open it \u00b7 keys 1\u20134';
+  $('title').style.opacity=$('cue').style.opacity=1-ease(p/.18);
+  $('meter').style.transform='scaleX('+p+')';
+  $('go').textContent=target>.9?'Walk back outside':'Walk in';
+  requestAnimationFrame(frame);
+}
+addEventListener('wheel',function(e){if(CHANNELS.isOpen())return;e.preventDefault();auto=0;ROOM.blur();target=clamp(target+e.deltaY*(e.deltaMode?16:1)*.00045,0,1)},{passive:false});
+var fwd={ArrowUp:1,w:1,W:1,ArrowDown:-1,s:-1,S:-1};
+addEventListener('keydown',function(e){var k=e.key.toLowerCase();
+  if(CHANNELS.isOpen()){if(k==='escape')CHANNELS.close();else if(k==='arrowleft')CHANNELS.next(-1);else if(k==='arrowright')CHANNELS.next(1);return}
+  if(k>='1'&&k<='4'&&k.length===1){enter(+k-1);return}
+  if(fwd[e.key]){e.preventDefault();auto=0;held=fwd[e.key]}else if(k==='a'||k==='arrowleft')side=-1;else if(k==='d'||k==='arrowright')side=1;else if(k==='escape')ROOM.blur()});
+addEventListener('keyup',function(e){var k=e.key.toLowerCase();if(fwd[e.key])held=0;if(k==='a'||k==='d'||k==='arrowleft'||k==='arrowright')side=0});
+var press=0,timer=0;
+addEventListener('pointerdown',function(e){if(CHANNELS.isOpen()||e.target.tagName==='BUTTON'||e.target.tagName==='A')return;auto=0;press=performance.now();timer=setTimeout(function(){if(p<.98){ROOM.blur();held=1}},220)});
+addEventListener('pointerup',function(e){clearTimeout(timer);held=0;if(!press||performance.now()-press>220){press=0;return}press=0;
+  if(ROOM.focused()){ROOM.blur();return}
+  if(p>.55)ROOM.pick(e.clientX,e.clientY);else auto=1});
+['pointercancel','blur'].forEach(function(n){addEventListener(n,function(){clearTimeout(timer);held=0;side=0;press=0})});
+addEventListener('pointermove',function(e){if(e.target.classList&&e.target.classList.contains('tvhit')){mx=lx;my=ly;return}mx=e.clientX/innerWidth;my=e.clientY/innerHeight});
+function enter(i){held=side=auto=0;target=p=.92;ROOM.focusChannel(i)}
+var start=CHANNELS.indexOf(location.hash);if(start>=0)enter(start);
+$('go').onclick=function(){ROOM.blur();auto=target>.9?-1:1;this.blur()};
+$('snd').onclick=function(){sound=!sound;if(sound){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}this.textContent='Footsteps: '+(sound?'on':'off');this.setAttribute('aria-pressed',sound);this.blur()};
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
