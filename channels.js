@@ -13,7 +13,9 @@ var list=[
 {id:'writing',tv:'WRITING',h:'Briefs, essays, a weekly',p:'Tech accountability and AI filmmaking.',items:[
  ['The Inherent Bias in AI Applications','','Read','https://www.womeninsciencepdx.org/field-notes/the-inherent-bias-in-ai-applications'],
  ['Call for Transparent Reporting: Microsoft Investors to Vote on Human Rights Due Diligence','','Read','#pdf'],
- ['Ethically Working AI Into My Creative Adventures','The rules I follow when AI is part of how I make things.','Read',fw]]}];
+ ['Ethically Working AI Into My Creative Adventures','The rules I follow when AI is part of how I make things.','Read',fw]]},
+{id:'food-photos',tv:'FOOD PHOTOS',h:'Food photos',p:'',items:[
+ ['@laurens_licks','','See it on Instagram','https://www.instagram.com/laurens_licks/']]}];
 var el=document.getElementById('panel-ch'),body=document.getElementById('ch-body'),cur=-1;
 function make(tag,text,parent){var n=document.createElement(tag);if(text)n.textContent=text;parent.appendChild(n);return n}
 function reader(title){body.textContent='';el.scrollTop=0;
